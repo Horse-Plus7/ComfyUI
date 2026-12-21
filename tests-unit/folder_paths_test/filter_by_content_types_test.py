@@ -76,3 +76,13 @@ def test_exr_is_listed_as_an_image_once_registered():
     init_mime_types()
     with patch("folder_paths.extension_mimetypes_cache", extension_mimetypes_cache.copy()):
         assert filter_files_content_types(["a.exr", "b.png"], ["image"]) == ["a.exr", "b.png"]
+
+
+@pytest.mark.parametrize("files", [
+    ["frame.png.gz", "sound.wav.gz"],
+    ["sound.wav.gz", "frame.png.gz"],
+])
+def test_compressed_files_do_not_share_a_content_type(files):
+    with patch("folder_paths.extension_mimetypes_cache", {}):
+        assert filter_files_content_types(files, ["image"]) == ["frame.png.gz"]
+        assert filter_files_content_types(files, ["audio"]) == ["sound.wav.gz"]
